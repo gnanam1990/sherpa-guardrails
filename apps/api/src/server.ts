@@ -4,16 +4,30 @@ import { handleApiRequest } from "./routes.js";
 
 export function createApiServer() {
   return createServer(async (request, response) => {
-    const url = new URL(request.url ?? "/", "http://localhost");
-    const body = await readRequestBody(request);
-    const parsedBody = parseJson(body);
-    const result = handleApiRequest(
-      request.method ?? "GET",
-      url.pathname,
-      parsedBody,
-    );
+    try {
+      const url = new URL(request.url ?? "/", "http://localhost");
+      const body = await readRequestBody(request);
 
-    sendJson(response, result.status, result.body);
+      let parsedBody: unknown;
+      try {
+        parsedBody = parseJson(body);
+      } catch {
+        sendJson(response, 400, { error: "Request body is not valid JSON" });
+        return;
+      }
+
+      const result = handleApiRequest(
+        request.method ?? "GET",
+        url.pathname,
+        parsedBody,
+      );
+
+      sendJson(response, result.status, result.body);
+    } catch (error) {
+      sendJson(response, 500, {
+        error: error instanceof Error ? error.message : "Internal server error",
+      });
+    }
   });
 }
 

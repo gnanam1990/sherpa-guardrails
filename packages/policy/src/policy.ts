@@ -28,7 +28,7 @@ export function evaluateSpendPolicy(
   if (policy.paused) return reject("POLICY_PAUSED");
   if (policy.revoked) return reject("AGENT_REVOKED");
   if (!counterparty?.allowed) return reject("COUNTERPARTY_BLOCKED");
-  if (attempt.amountBaseUnits === 0n) return reject("ZERO_AMOUNT");
+  if (attempt.amountBaseUnits <= 0n) return reject("ZERO_AMOUNT");
   if (attempt.amountBaseUnits > policy.perTxCapBaseUnits) {
     return reject("PER_TX_CAP_EXCEEDED");
   }
